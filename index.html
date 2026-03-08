@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameHub Installations</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#0f172a;color:white}
+header{background:url('https://images.unsplash.com/photo-1511512578047-dfb367046420') center/cover no-repeat;padding:100px 20px;text-align:center}
+header h1{font-size:48px;margin:0}
+header p{font-size:20px;color:#38bdf8;margin-top:10px}
+.topbar{position:sticky;top:0;background:#020617;padding:10px;display:flex;justify-content:center;gap:20px;align-items:center;z-index:1000}
+select{padding:6px;border-radius:6px}
+.topbar button{padding:6px 12px;border-radius:6px;border:none;background:#22c55e;color:white;cursor:pointer}
+.topbar button:hover{background:#16a34a}
+.container{max-width:1200px;margin:auto;padding:40px 20px}
+.games,.bundles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:25px}
+.card{background:#1e293b;padding:15px;border-radius:14px;box-shadow:0 5px 20px rgba(0,0,0,0.4);text-align:center}
+.card img{width:100%;border-radius:10px}
+.card h3{margin:10px 0 5px 0}
+.price{color:#22c55e;font-weight:bold;margin-bottom:10px}
+button{background:#22c55e;border:none;padding:10px 16px;border-radius:8px;font-size:14px;cursor:pointer;margin:4px}
+button:hover{background:#16a34a}
+.cart{position:fixed;right:0;top:0;width:300px;height:100%;background:#020617;padding:20px;overflow:auto;display:block;transition:0.3s;}
+.close-cart{float:right;font-size:18px;cursor:pointer;color:#f87171;margin-bottom:10px}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);justify-content:center;align-items:center}
+.modal-content{background:#1e293b;padding:25px;border-radius:14px;max-width:700px;width:90%}
+.giveaway{margin-top:60px;background:#1e293b;padding:30px;border-radius:14px;text-align:center}
+footer{margin-top:60px;background:#020617;padding:20px;text-align:center;color:#94a3b8}
+.screenshot{width:48%;margin-right:2%;border-radius:10px;margin-top:10px}
+@media(max-width:600px){.screenshot{width:100%;margin-right:0;margin-top:10px}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>GameHub Installations</h1>
+<p>PC Game Installation • Fast Setup • WhatsApp Orders</p>
+</header>
+
+<div class="topbar">
+<label>Currency:</label>
+<select id="currency" onchange="updatePrices()">
+<option value="GYD">GYD</option>
+<option value="USD">USD</option>
+<option value="EUR">EUR</option>
+</select>
+<button onclick="openCart()">Open Cart 🛒</button>
+</div>
+
+<div class="container">
+<h2>Popular Games</h2>
+<div class="games" id="mainGames"></div>
+
+<div id="moreGames" style="display:none;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:25px;margin-top:20px;"></div>
+<button onclick="showMoreGames()" style="margin-top:20px;padding:10px 16px;border-radius:8px;background:#38bdf8;color:white;border:none;cursor:pointer;">
+  See More Games
+</button>
+
+<h2 style="margin-top:50px">Game Bundles</h2>
+<div class="bundles" id="gameBundles"></div>
+
+<div class="giveaway">
+<h2>🎁 Monthly Giveaway</h2>
+<p>Every <b>last Saturday of the month</b> we give away FREE games!</p>
+<button onclick="alert('You entered the giveaway!')">Enter Giveaway</button>
+</div>
+</div>
+
+<div class="cart" id="cart">
+<span class="close-cart" onclick="closeCart()">✖</span>
+<h2>🛒 Cart</h2>
+<ul id="cartItems"></ul>
+<h3>Total: <span id="total">0</span></h3>
+<br>
+<a id="checkout" href="#" target="_blank"><button>Request on WhatsApp</button></a>
+</div>
+
+<div id="modal" class="modal" onclick="closeModal()">
+<div class="modal-content" onclick="event.stopPropagation()">
+<span class="close" onclick="closeModal()">✖</span>
+<div id="modalText"></div>
+</div>
+</div>
+
+<script>
+let cart=[]
+let currency="GYD"
+const rates={GYD:1,USD:0.0048,EUR:0.0044}
+function convert(price){return (price*rates[currency]).toFixed(2)}
+function updatePrices(){
+currency=document.getElementById("currency").value
+document.querySelectorAll(".price").forEach(p=>{let base=p.dataset.price;p.innerText=convert(base)+" "+currency})
+updateCart()
+}
+function addToCart(name,price){cart.push({name,price});updateCart()}
+function removeFromCart(index){cart.splice(index,1);updateCart()}
+function updateCart(){
+let list=document.getElementById("cartItems"); list.innerHTML=""; let total=0
+cart.forEach((item,index)=>{
+let li=document.createElement("li")
+li.innerHTML=`${item.name} - ${convert(item.price)} ${currency} <button onclick="removeFromCart(${index})">Remove</button>`
+list.appendChild(li)
+total+=item.price
+})
+document.getElementById("total").innerText=convert(total)+" "+currency
+let message="Hello I want these games:%0A"
+cart.forEach(i=>{message+=i.name+"%0A"})
+message+="Total: "+convert(total)+" "+currency
+document.getElementById("checkout").href="https://wa.me/5927236847?text="+message
+}
+function openCart(){document.getElementById('cart').style.display='block'}
+function closeCart(){document.getElementById('cart').style.display='none'}
+function showMoreGames(){document.getElementById('moreGames').style.display='grid'; event.target.style.display='none'}
+const games=[
+  {name:"GTA V",price:3000,img:"https://upload.wikimedia.org/wikipedia/en/a/a5/Grand_Theft_Auto_V.png",id:"gta",trailer:"https://www.youtube.com/embed/QkkoHAzjnUs",ss:["https://upload.wikimedia.org/wikipedia/en/a/a5/Grand_Theft_Auto_V.png","https://cdn.cloudflare.steamstatic.com/steam/apps/271590/ss_1.jpg"]},
+  {name:"Rust",price:3500,img:"https://cdn.cloudflare.steamstatic.com/steam/apps/252490/header.jpg",id:"rust",trailer:"https://www.youtube.com/embed/7cHnfMe7fP0",ss:["https://cdn.cloudflare.steamstatic.com/steam/apps/252490/ss_1.jpg","https://cdn.cloudflare.steamstatic.com/steam/apps/252490/ss_2.jpg"]},
+  {name:"Cyberpunk 2077",price:6500,img:"https://upload.wikimedia.org/wikipedia/en/9/9f/Cyberpunk_2077_box_art.jpg",id:"cyberpunk",trailer:"https://www.youtube.com/embed/qIcTM8WXFjk",ss:["https://upload.wikimedia.org/wikipedia/en/9/9f/Cyberpunk_2077_box_art.jpg","https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/ss_1.jpg"]},
+  {name:"Red Dead Redemption 2",price:6000,img:"https://upload.wikimedia.org/wikipedia/en/4/44/Red_Dead_Redemption_II.jpg",id:"rdr2",trailer:"https://www.youtube.com/embed/eaW0tYpxyp0",ss:["https://upload.wikimedia.org/wikipedia/en/4/44/Red_Dead_Redemption_II.jpg","https://cdn.cloudflare.steamstatic.com/steam/apps/1174180/ss_1.jpg"]},
+  {name:"Elden Ring",price:5500,img:"https://upload.wikimedia.org/wikipedia/en/b/b9/Elden_Ring_Box_art.jpg",id:"elden",trailer:"https://www.youtube.com/embed/E3Huy2cdih0",ss:["https://upload.wikimedia.org/wikipedia/en/b/b9/Elden_Ring_Box_art.jpg","https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/ss_1.jpg"]},
+  {name:"Among Us",price:1000,img:"https://upload.wikimedia.org/wikipedia/en/9/9a/Among_Us_cover_art.jpg",id:"amongus",trailer:"https://www.youtube.com/embed/pB3q0y8y6lI",ss:["https://upload.wikimedia.org/wikipedia/en/9/9a/Among_Us_cover_art.jpg","https://cdn.cloudflare.steamstatic.com/steam/apps/945360/ss_1.jpg"]}
+]
+// 10 additional games
+const moreGamesData=[
+  {name:"It Takes Two",price:3200,img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1811260/header.jpg",id:"itTakesTwo",trailer:"https://www.youtube.com/embed/Kz8E60ENb3g",ss:["https://cdn.cloudflare.steamstatic.com/steam/apps/1811260/ss_1.jpg","https://cdn.cloudflare.steamstatic.com/steam/apps/1811260/ss_2.jpg"]},
+  {name:"Portal 2",price:1500,img:"https://cdn.cloudflare.steamstatic.com/steam/apps/620/header.jpg",id:"portal2",trailer:"https://www.youtube.com/embed/TLlvQ8V6wBY",ss:["https://cdn.cloudflare.steamstatic.com/steam/apps/620/ss_1.jpg","https://cdn.cloudflare.steamstatic.com/steam/apps/620/ss_2.jpg"]},
+  {name:"Left 4 Dead 2",price:1200,img:"https://cdn.cloudflare.steamstatic.com/steam/apps/550/header.jpg",id:"l4d2",trailer:"https://www.youtube.com/embed/YU2rR5xOeyY",ss:["https://cdn.cloudflare.steamstatic.com/steam/apps/550/ss_1.jpg","https://cdn.cloudflare.steamstatic.com/steam/apps/550/ss_2.jpg"]},
+  {name:"Hades",price:2800,img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1145360/header.jpg",id:"hades",trailer:"https://www.youtube.com/embed/-Vt6ml3DPJk",ss:["https://cdn.cloudflare.steamstatic.com/steam/apps/1145360/ss_1.jpg","https://cdn.cloudflare.steamstatic.com/steam/apps/1145360/ss_2.jpg"]},
+  {name:"Valheim",price:2000,img:"https://cdn.cloudflare.steamstatic.com/steam/apps/892970/header.jpg",id:"valheim",trailer:"https://www.youtube.com/embed/1G1p0QG4q3g",ss:["https://cdn.cloudflare.steamstatic.com/steam/apps/892970/ss_1.jpg","https://cdn.cloudflare.steamstatic.com/steam/apps/892970/ss_2.jpg"]},
+  {name:"Terraria",price:1200,img:"https://cdn.cloudflare.steamstatic.com/steam/apps/105600/header.jpg",id:"terraria",trailer:"https://www.youtube.com/embed/5j99_jzWnYk",ss:["https://cdn.cloudflare.steamstatic.com/steam/apps/105600/ss_1.jpg","https://cdn.cloudflare.steamstatic.com/steam/apps/105600/ss_2.jpg"]},
+  {name:"Hollow Knight",price:1800,img:"https://cdn.cloudflare.steamstatic.com/steam/apps/367520/header.jpg",id:"hollow",trailer:"https://www.youtube.com/embed/UAO2urG23S4",ss:["https://cdn.cloudflare.steamstatic.com/steam/apps/367520/ss_1.jpg","https://cdn.cloudflare.steamstatic.com/steam/apps/367520/ss_2.jpg"]},
+  {name:"Stardew Valley",price:1500,img:"https://cdn.cloudflare.steamstatic.com/steam/apps/413150/header.jpg",id:"stardew",trailer:"https://www.youtube.com/embed/ot7uXNQskhs",ss:["https://cdn.cloudflare.steamstatic.com/steam/apps/413150/ss_1.jpg","https://cdn.cloudflare.steamstatic.com/steam/apps/413150/ss_2.jpg"]},
+  {name:"Dead Cells",price:2200,img:"https://cdn.cloudflare.steamstatic.com/steam/apps/588650/header.jpg",id:"deadcells",trailer:"https://www.youtube.com/embed/q6hX_4Dcy0g",ss:["https://cdn.cloudflare.steamstatic.com/steam/apps/588650/ss_1.jpg","https://cdn.cloudflare.steamstatic.com/steam/apps/588650/ss_2.jpg"]},
+  {name:"Subnautica",price:2500,img:"https://cdn.cloudflare.steamstatic.com/steam/apps/264710/header.jpg",id:"subnautica",trailer:"https://www.youtube.com/embed/9Beb7M6vK5o",ss:["https://cdn.cloudflare.steamstatic.com/steam/apps/264710/ss_1.jpg","https://cdn.cloudflare.steamstatic.com/steam/apps/264710/ss_2.jpg"]}
+]
+
+// Load games
+const mainGames=document.getElementById('mainGames')
+games.forEach(g=>{const card=document.createElement('div'); card.className='card';
+card.innerHTML=`<img src="${g.img}"><h3>${g.name}</h3><div class="price" data-price="${g.price}">${g.price} GYD</div>
+<button onclick="openModal('${g.id}')">View Specs</button>
+<button onclick="addToCart('${g.name}',${g.price})">Add</button>`; mainGames.appendChild(card)})
+
+const moreGamesDiv=document.getElementById('moreGames')
+moreGamesData.forEach(g=>{const card=document.createElement('div'); card.className='card';
+card.innerHTML=`<img src="${g.img}"><h3>${g.name}</h3><div class="price" data-price="${g.price}">${g.price} GYD</div>
+<button onclick="openModal('${g.id}')">View Specs</button>
+<button onclick="addToCart('${g.name}',${g.price})">Add</button>`; moreGamesDiv.appendChild(card)})
+
+// Game bundles
+const bundlesData=[
+  {name:"Open World Bundle",price:15000,img:"https://cdn.cloudflare.steamstatic.com/steam/apps/271590/header.jpg",desc:"GTA V + RDR2 + Cyberpunk 2077 + Horizon Zero Dawn"},
+  {name:"Survival Bundle",price:7000,img:"https://cdn.cloudflare.steamstatic.com/steam/apps/252490/header.jpg",desc:"Rust + Valheim + Terraria"},
+  {name:"Action Indie Bundle",price:6500,img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1145360/header.jpg",desc:"Hades + It Takes Two + Portal 2"}
+]
+
+const bundlesDiv=document.getElementById('gameBundles')
+bundlesData.forEach(b=>{const card=document.createElement('div'); card.className='card';
+card.innerHTML=`<img src="${b.img}"><h3>${b.name}</h3><p>${b.desc}</p>
+<div class="price" data-price="${b.price}">${b.price} GYD</div>
+<button onclick="addToCart('${b.name}',${b.price})">Add Bundle</button>`; bundlesDiv.appendChild(card)})
+
+// Specs
+const specs={}
+games.concat(moreGamesData).forEach(g=>{
+  specs[g.id]=`<h3>${g.name} Requirements</h3>CPU: i5<br>RAM: 8GB<br>GPU: GTX 660<br>Storage: 40GB
+<p><b>Trailer:</b></p><iframe width="100%" height="200" src="${g.trailer}" frameborder="0" allowfullscreen></iframe>
+<p><b>Screenshots:</b></p>
+<img class="screenshot" src="${g.ss[0]}">
+<img class="screenshot" src="${g.ss[1]}">`
+})
+function openModal(id){document.getElementById("modalText").innerHTML=specs[id]||"Specs not available";document.getElementById("modal").style.display="flex"}
+function closeModal(){document.getElementById("modal").style.display="none"}
+
+updatePrices()
+</script>
+
+<footer>
+<p>GameHub Installations • WhatsApp: +592 723-6847</p>
+</footer>
+
+</body>
+</html>
